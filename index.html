@@ -81,7 +81,7 @@
     const firebaseConfig = {
       apiKey: "AIzaSyB5ZMPbBw0QrW9JXaunPoDDKrnEQ9zLxxc",
       authDomain: "sos-tracker-bfee8.firebaseapp.com",
-      databaseURL: "https://sos-tracker-bfee8-default-rtdb.firebaseio.com",
+      databaseURL: "https://sos-tracker-bfee8-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "sos-tracker-bfee8",
       storageBucket: "sos-tracker-bfee8.firebasestorage.app",
       messagingSenderId: "950757059471",
@@ -125,7 +125,7 @@
             statusText.textContent = "✅ Alert aur Live Location bhej di gayi hai!";
           } catch (err) {
             statusText.style.color = "#f87171";
-            statusText.textContent = "❌ Firebase Error: " + err.message;
+            statusText.textContent = "❌ Error: " + err.message;
             console.error(err);
           } finally {
             sosBtn.disabled = false;
@@ -133,7 +133,7 @@
         },
         (error) => {
           statusText.style.color = "#f87171";
-          statusText.textContent = "❌ GPS Error: " + error.message;
+          statusText.textContent = "❌ GPS Error: Location permission allow karein.";
           sosBtn.disabled = false;
         },
         { enableHighAccuracy: false, timeout: 15000, maximumAge: 30000 }
