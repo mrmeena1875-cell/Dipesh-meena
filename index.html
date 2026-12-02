@@ -97,15 +97,19 @@
 
     sosBtn.addEventListener("click", () => {
       if (!navigator.geolocation) {
+        statusText.style.color = "#f87171";
         statusText.textContent = "❌ Aapke browser mein GPS support nahi hai.";
         return;
       }
 
       sosBtn.disabled = true;
+      statusText.style.color = "#cbd5e1";
       statusText.textContent = "📡 Location li ja rahi hai...";
 
       navigator.geolocation.getCurrentPosition(
         async (position) => {
+          statusText.textContent = "🚀 Location mil gayi! Admin ko bheji ja rahi hai...";
+
           const alertData = {
             name: document.getElementById("name").value.trim() || "Unknown User",
             phone: document.getElementById("phone").value.trim() || "Not Provided",
@@ -121,7 +125,7 @@
             statusText.textContent = "✅ Alert aur Live Location bhej di gayi hai!";
           } catch (err) {
             statusText.style.color = "#f87171";
-            statusText.textContent = "❌ Error: Database connect nahi hua.";
+            statusText.textContent = "❌ Firebase Error: " + err.message;
             console.error(err);
           } finally {
             sosBtn.disabled = false;
@@ -129,10 +133,10 @@
         },
         (error) => {
           statusText.style.color = "#f87171";
-          statusText.textContent = "❌ GPS permission allow karein aur dobara try karein.";
+          statusText.textContent = "❌ GPS Error: " + error.message;
           sosBtn.disabled = false;
         },
-        { enableHighAccuracy: true, timeout: 10000 }
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 30000 }
       );
     });
   </script>
