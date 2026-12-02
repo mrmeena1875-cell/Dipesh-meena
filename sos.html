@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dipesh Meena SOS</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0f172a;
+      color: #fff;
+      padding: 20px;
+    }
+    .card {
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h2 { margin-top: 0; margin-bottom: 6px; color: #f87171; }
+    .subtitle { font-size: 13px; color: #38bdf8; margin-bottom: 15px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 16px;
+    }
+    .sos-btn {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      border: 6px solid #fca5a5;
+      background: #dc2626;
+      color: #fff;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 20px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px rgba(220, 38, 38, 0.6);
+      transition: transform 0.15s;
+    }
+    .sos-btn:active { transform: scale(0.95); }
+    .sos-btn:disabled { background: #64748b; border-color: #94a3b8; }
+    #status { margin-top: 12px; font-size: 15px; color: #cbd5e1; }
+    .footer { margin-top: 20px; font-size: 12px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🚨 Dipesh Meena SOS</h2>
+    <div class="subtitle">Emergency Live Location Alert</div>
+    <p style="font-size: 14px; color: #94a3b8;">Button dabate hi aapki live location control room tak pahunch jayegi.</p>
+    
+    <input type="text" id="name" placeholder="Aapka Naam (Optional)">
+    <input type="tel" id="phone" placeholder="Mobile Number (Optional)">
+    
+    <button id="sosBtn" class="sos-btn">SEND<br>SOS</button>
+    <div id="status">Ready</div>
+    <div class="footer">Created by Dipesh Meena</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB5ZMPbBw0QrW9JXaunPoDDKrnEQ9zLxxc",
+      authDomain: "sos-tracker-bfee8.firebaseapp.com",
+      databaseURL: "https://sos-tracker-bfee8-default-rtdb.firebaseio.com",
+      projectId: "sos-tracker-bfee8",
+      storageBucket: "sos-tracker-bfee8.firebasestorage.app",
+      messagingSenderId: "950757059471",
+      appId: "1:950757059471:web:3828f5f87abb7f992ff9fa",
+      measurementId: "G-FLV7H8NW6G"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const sosBtn = document.getElementById("sosBtn");
+    const statusText = document.getElementById("status");
+
+    sosBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        statusText.textContent = "❌ Aapke browser mein GPS support nahi hai.";
+        return;
+      }
+
+      sosBtn.disabled = true;
+      statusText.textContent = "📡 Location li ja rahi hai...";
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const alertData = {
+            name: document.getElementById("name").value.trim() || "Unknown User",
+            phone: document.getElementById("phone").value.trim() || "Not Provided",
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+            time: new Date().toLocaleString("en-IN"),
+            timestamp: Date.now()
+          };
+
+          try {
+            await push(ref(db, "alerts"), alertData);
+            statusText.style.color = "#4ade80";
+            statusText.textContent = "✅ Alert aur Live Location bhej di gayi hai!";
+          } catch (err) {
+            statusText.style.color = "#f87171";
+            statusText.textContent = "❌ Error: Database connect nahi hua.";
+            console.error(err);
+          } finally {
+            sosBtn.disabled = false;
+          }
+        },
+        (error) => {
+          statusText.style.color = "#f87171";
+          statusText.textContent = "❌ GPS permission allow karein aur dobara try karein.";
+          sosBtn.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+  </script>
+</body>
+</html>
